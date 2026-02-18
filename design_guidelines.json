@@ -1,0 +1,112 @@
+{
+  "identity": {
+    "name": "Memotize",
+    "persona": "The Digital Librarian",
+    "tone": "Professional, Organized, Intelligent, Trustworthy, Efficient",
+    "aesthetics": "Soft Utility (Swiss + Organic)",
+    "description": "A second brain for your documents. Clean, distraction-free, and highly functional."
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Outfit, sans-serif",
+      "weights": ["500", "600", "700"],
+      "usage": "Use for all page titles, section headers, and card titles. Letter-spacing should be tight (-0.02em)."
+    },
+    "body": {
+      "font_family": "IBM Plex Sans, sans-serif",
+      "weights": ["400", "500"],
+      "usage": "Use for all paragraphs, inputs, tables, and data displays. Excellent for legibility."
+    },
+    "mono": {
+      "font_family": "JetBrains Mono, monospace",
+      "usage": "Use for confidence scores, file metadata, ID tags, and code snippets."
+    }
+  },
+  "colors": {
+    "mode": "system-default-with-toggle",
+    "primary": {
+      "light": "#4F46E5",
+      "dark": "#6366F1",
+      "name": "Electric Indigo"
+    },
+    "neutrals": {
+      "light_bg": "#F8FAFC",
+      "light_surface": "#FFFFFF",
+      "light_border": "#E2E8F0",
+      "dark_bg": "#09090B",
+      "dark_surface": "#18181B",
+      "dark_border": "#27272A"
+    },
+    "semantic": {
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "info": "#3B82F6"
+    }
+  },
+  "layout_strategy": {
+    "dashboard": "Bento Grid (CSS Grid)",
+    "qa_page": "Split Screen (Left: Document Viewer, Right: Chat/Answer Panel)",
+    "tables": "High density, sticky headers, subtle row dividers",
+    "spacing": "Relaxed (2x standard Tailwind spacing). Use p-8 for main containers.",
+    "border_radius": "rounded-md (0.375rem) for standard elements, rounded-xl for outer containers"
+  },
+  "visual_enhancers": {
+    "textures": {
+      "light": "Subtle grain overlay (opacity 0.03)",
+      "dark": "Subtle noise overlay (opacity 0.05)"
+    },
+    "shadows": {
+      "card": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+      "floating": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
+    },
+    "glassmorphism": "Use backdrop-blur-md with bg-white/70 (light) or bg-black/70 (dark) for sticky headers and modals."
+  },
+  "component_guidelines": {
+    "buttons": {
+      "primary": "Solid Indigo background, white text, subtle hover lift (-1px).",
+      "secondary": "White background, gray border, gray text (ghost hover).",
+      "ghost": "Transparent background, hover gray-100/10."
+    },
+    "cards": {
+      "style": "Flat with 1px border. No heavy shadows by default. Use shadows only on hover.",
+      "padding": "p-6"
+    },
+    "inputs": {
+      "style": "bg-transparent, border-input, ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    },
+    "toasts": "Use Sonner (installed in ui/sonner). Position: bottom-right.",
+    "modals": "Use Dialog component. Must have backdrop blur."
+  },
+  "assets": {
+    "images": {
+      "hero_abstract": "https://images.unsplash.com/photo-1576842234179-523181b29d79",
+      "login_bg": "https://images.unsplash.com/photo-1704122545404-56107e7e7adf",
+      "user_avatar": "https://images.unsplash.com/photo-1648293821367-b39c09679658",
+      "empty_state_doc": "https://images.unsplash.com/photo-1567457483108-c71174599bc6"
+    },
+    "icons": "Use Lucide React (default). Stroke width: 1.5px (Thin/Elegant)."
+  },
+  "animation": {
+    "page_transition": "Opacity fade + subtle Y-axis slide (10px). Duration: 0.3s.",
+    "hover_effects": "All interactive elements must have a transition-colors duration-200.",
+    "loading": "Use skeleton loaders (Shadcn Skeleton) instead of spinners where possible."
+  },
+  "universal_guidelines": [
+    "Do not use gradients for text.",
+    "Do not use 'Inter' font for headings.",
+    "Always include data-testid attributes on interactive elements.",
+    "Ensure dark mode is manually toggleable.",
+    "Use 'rem' units for font sizes.",
+    "Never use pure black (#000000) or pure white (#FFFFFF) for backgrounds. Tint them slightly."
+  ],
+  "instructions_to_main_agent": [
+    "1. Install 'lucide-react' if not present.",
+    "2. Set up the font families in 'index.css' or 'tailwind.config.js'. Import them from Google Fonts.",
+    "3. Create a 'Layout' component that handles the Sidebar/Header structure and Theme Toggle.",
+    "4. Implement the Dashboard using the Bento Grid strategy.",
+    "5. Use 'recharts' for any analytics/confidence score visualizations.",
+    "6. Ensure the PDF viewer and Chat interface (QA page) share the screen height 100vh minus header.",
+    "7. All API calls should have proper loading states using Skeletons."
+  ]
+}
