@@ -1,72 +1,399 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, Query
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
+from pydantic import BaseModel, EmailStr
+from typing import List, Optional
 from datetime import datetime, timezone
+import shutil
 
+from database import init_db, get_db
+from auth import get_password_hash, verify_password, create_access_token, get_current_user
+from pdf_processor import pdf_processor
+from excel_processor import excel_processor
+from vector_store import vector_store
+from llm_service import llm_service
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+# Create uploads directory
+UPLOADS_DIR = ROOT_DIR / "uploads"
+UPLOADS_DIR.mkdir(exist_ok=True)
 
-# Create the main app without a prefix
+# Create the main app
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Pydantic models
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+class QuestionRequest(BaseModel):
+    question: str
+
+class EditAnswerRequest(BaseModel):
+    answer_text: str
+
+class MarkCorrectRequest(BaseModel):
+    is_correct: bool
+
+# Auth routes
+@api_router.post("/auth/register")
+async def register(data: RegisterRequest):
+    db = await get_db()
+    try:
+        # Check if user exists
+        async with db.execute("SELECT id FROM users WHERE email = ?", (data.email,)) as cursor:
+            existing_user = await cursor.fetchone()
+            if existing_user:
+                raise HTTPException(status_code=400, detail="Email already registered")
+        
+        # Create user
+        password_hash = get_password_hash(data.password)
+        created_at = datetime.now(timezone.utc).isoformat()
+        
+        async with db.execute(
+            "INSERT INTO users (email, password_hash, created_at) VALUES (?, ?, ?)",
+            (data.email, password_hash, created_at)
+        ) as cursor:
+            user_id = cursor.lastrowid
+        
+        await db.commit()
+        
+        # Generate token
+        token = create_access_token({"sub": user_id})
+        
+        return {"token": token, "user": {"id": user_id, "email": data.email}}
+    finally:
+        await db.close()
+
+@api_router.post("/auth/login")
+async def login(data: LoginRequest):
+    db = await get_db()
+    try:
+        async with db.execute(
+            "SELECT id, email, password_hash FROM users WHERE email = ?",
+            (data.email,)
+        ) as cursor:
+            user = await cursor.fetchone()
+        
+        if not user or not verify_password(data.password, user['password_hash']):
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+        
+        token = create_access_token({"sub": user['id']})
+        
+        return {"token": token, "user": {"id": user['id'], "email": user['email']}}
+    finally:
+        await db.close()
+
+@api_router.get("/auth/me")
+async def get_me(user_id: int = Depends(get_current_user)):
+    db = await get_db()
+    try:
+        async with db.execute(
+            "SELECT id, email, created_at FROM users WHERE id = ?",
+            (user_id,)
+        ) as cursor:
+            user = await cursor.fetchone()
+        
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        return {"id": user['id'], "email": user['email'], "created_at": user['created_at']}
+    finally:
+        await db.close()
+
+# Document routes
+@api_router.post("/documents/upload")
+async def upload_document(file: UploadFile = File(...), user_id: int = Depends(get_current_user)):
+    if not file.filename.lower().endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    # Save file
+    file_path = UPLOADS_DIR / f"{user_id}_{datetime.now(timezone.utc).timestamp()}_{file.filename}"
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    
+    # Process PDF
+    pages_text, num_pages = pdf_processor.extract_text_with_pages(str(file_path))
+    chunks = pdf_processor.create_chunks(pages_text)
+    
+    # Save to database
+    db = await get_db()
+    try:
+        async with db.execute(
+            """INSERT INTO documents (user_id, filename, file_type, file_path, upload_date, page_count) 
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (user_id, file.filename, 'pdf', str(file_path), datetime.now(timezone.utc).isoformat(), num_pages)
+        ) as cursor:
+            document_id = cursor.lastrowid
+        
+        await db.commit()
+        
+        # Add to vector store
+        metadata_list = [
+            {"document_id": document_id, "document_name": file.filename, "page": chunk['page']}
+            for chunk in chunks
+        ]
+        vector_store.add_document_chunks(
+            user_id,
+            document_id,
+            [chunk['text'] for chunk in chunks],
+            metadata_list
+        )
+        
+        return {
+            "id": document_id,
+            "filename": file.filename,
+            "page_count": num_pages,
+            "upload_date": datetime.now(timezone.utc).isoformat()
+        }
+    finally:
+        await db.close()
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+@api_router.get("/documents")
+async def list_documents(user_id: int = Depends(get_current_user)):
+    db = await get_db()
+    try:
+        async with db.execute(
+            "SELECT id, filename, file_type, upload_date, page_count FROM documents WHERE user_id = ? ORDER BY upload_date DESC",
+            (user_id,)
+        ) as cursor:
+            documents = await cursor.fetchall()
+        
+        return [{"id": doc['id'], "filename": doc['filename'], "file_type": doc['file_type'], 
+                 "upload_date": doc['upload_date'], "page_count": doc['page_count']} 
+                for doc in documents]
+    finally:
+        await db.close()
 
-# Add your routes to the router instead of directly to app
+# Excel routes
+@api_router.post("/excel/upload")
+async def upload_excel(file: UploadFile = File(...), user_id: int = Depends(get_current_user)):
+    if not file.filename.lower().endswith(('.xlsx', '.xls')):
+        raise HTTPException(status_code=400, detail="Only Excel files are supported")
+    
+    # Save file temporarily
+    file_path = UPLOADS_DIR / f"temp_{user_id}_{datetime.now(timezone.utc).timestamp()}_{file.filename}"
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    
+    # Extract questions
+    questions = excel_processor.extract_questions(str(file_path))
+    
+    # Clean up temp file
+    file_path.unlink()
+    
+    return {"questions": questions, "count": len(questions)}
+
+@api_router.post("/excel/process")
+async def process_excel_questions(data: dict, user_id: int = Depends(get_current_user)):
+    questions = data.get('questions', [])
+    results = []
+    
+    for question_text in questions:
+        # Check history first
+        answer_data = await find_similar_answer(question_text, user_id)
+        
+        if not answer_data:
+            # Generate new answer
+            answer_data = await generate_new_answer(question_text, user_id)
+        
+        results.append(answer_data)
+    
+    return {"results": results}
+
+# Question routes
+@api_router.post("/questions/ask")
+async def ask_question(data: QuestionRequest, user_id: int = Depends(get_current_user)):
+    # Check history first
+    answer_data = await find_similar_answer(data.question, user_id)
+    
+    if answer_data:
+        return answer_data
+    
+    # Generate new answer
+    answer_data = await generate_new_answer(data.question, user_id)
+    return answer_data
+
+# History routes
+@api_router.get("/history")
+async def get_history(search: Optional[str] = Query(None), user_id: int = Depends(get_current_user)):
+    db = await get_db()
+    try:
+        if search:
+            query = """
+                SELECT q.id, q.question_text, q.source_type, q.created_at,
+                       a.id as answer_id, a.answer_text, a.confidence_score, 
+                       a.is_edited, a.page_numbers, a.created_at as answer_created_at,
+                       d.filename as document_name
+                FROM questions q
+                LEFT JOIN answers a ON q.id = a.question_id
+                LEFT JOIN documents d ON a.document_id = d.id
+                WHERE q.user_id = ? AND q.question_text LIKE ?
+                ORDER BY q.created_at DESC
+            """
+            async with db.execute(query, (user_id, f"%{search}%")) as cursor:
+                history = await cursor.fetchall()
+        else:
+            query = """
+                SELECT q.id, q.question_text, q.source_type, q.created_at,
+                       a.id as answer_id, a.answer_text, a.confidence_score, 
+                       a.is_edited, a.page_numbers, a.created_at as answer_created_at,
+                       d.filename as document_name
+                FROM questions q
+                LEFT JOIN answers a ON q.id = a.question_id
+                LEFT JOIN documents d ON a.document_id = d.id
+                WHERE q.user_id = ?
+                ORDER BY q.created_at DESC
+                LIMIT 100
+            """
+            async with db.execute(query, (user_id,)) as cursor:
+                history = await cursor.fetchall()
+        
+        return [{
+            "question_id": item['id'],
+            "question": item['question_text'],
+            "source_type": item['source_type'],
+            "created_at": item['created_at'],
+            "answer_id": item['answer_id'],
+            "answer": item['answer_text'],
+            "confidence_score": item['confidence_score'],
+            "is_edited": bool(item['is_edited']),
+            "page_numbers": item['page_numbers'],
+            "document_name": item['document_name'],
+            "answer_created_at": item['answer_created_at']
+        } for item in history]
+    finally:
+        await db.close()
+
+# Answer routes
+@api_router.put("/answers/{answer_id}/edit")
+async def edit_answer(answer_id: int, data: EditAnswerRequest, user_id: int = Depends(get_current_user)):
+    db = await get_db()
+    try:
+        # Update answer with 100% confidence
+        await db.execute(
+            "UPDATE answers SET answer_text = ?, confidence_score = 100, is_edited = 1 WHERE id = ?",
+            (data.answer_text, answer_id)
+        )
+        await db.commit()
+        
+        return {"success": True, "message": "Answer updated"}
+    finally:
+        await db.close()
+
+@api_router.put("/answers/{answer_id}/mark-correct")
+async def mark_correct(answer_id: int, data: MarkCorrectRequest, user_id: int = Depends(get_current_user)):
+    db = await get_db()
+    try:
+        # Just a marker endpoint - could be extended with a 'marked_correct' column
+        return {"success": True, "message": "Answer marked as correct"}
+    finally:
+        await db.close()
+
+# Helper functions
+async def find_similar_answer(question: str, user_id: int) -> Optional[dict]:
+    """Check if similar question exists in history"""
+    db = await get_db()
+    try:
+        # Simple text similarity check
+        query = """
+            SELECT q.id, q.question_text, a.id as answer_id, a.answer_text, 
+                   a.confidence_score, a.page_numbers, d.filename as document_name
+            FROM questions q
+            JOIN answers a ON q.id = a.question_id
+            LEFT JOIN documents d ON a.document_id = d.id
+            WHERE q.user_id = ? AND q.question_text LIKE ?
+            LIMIT 1
+        """
+        async with db.execute(query, (user_id, f"%{question[:50]}%")) as cursor:
+            result = await cursor.fetchone()
+        
+        if result:
+            return {
+                "question": question,
+                "answer": result['answer_text'],
+                "confidence_score": result['confidence_score'],
+                "document_name": result['document_name'],
+                "page_numbers": result['page_numbers'],
+                "from_history": True
+            }
+        return None
+    finally:
+        await db.close()
+
+async def generate_new_answer(question: str, user_id: int) -> dict:
+    """Generate new answer using LLM"""
+    # Search vector store
+    search_results = vector_store.search_similar(user_id, question, n_results=3)
+    
+    if not search_results['documents'][0]:
+        raise HTTPException(status_code=404, detail="No documents found. Please upload documents first.")
+    
+    # Prepare context
+    context_chunks = []
+    for i, doc in enumerate(search_results['documents'][0]):
+        metadata = search_results['metadatas'][0][i]
+        context_chunks.append({
+            'text': doc,
+            'document_name': metadata.get('document_name', 'Unknown'),
+            'page': metadata.get('page', 0)
+        })
+    
+    # Generate answer
+    answer_text, confidence = await llm_service.generate_answer(question, context_chunks)
+    
+    # Save to database
+    db = await get_db()
+    try:
+        # Save question
+        async with db.execute(
+            "INSERT INTO questions (user_id, question_text, source_type, created_at) VALUES (?, ?, ?, ?)",
+            (user_id, question, 'adhoc', datetime.now(timezone.utc).isoformat())
+        ) as cursor:
+            question_id = cursor.lastrowid
+        
+        # Save answer
+        document_id = context_chunks[0].get('document_name') if context_chunks else None
+        page_numbers = ','.join(str(chunk['page']) for chunk in context_chunks)
+        
+        async with db.execute(
+            """INSERT INTO answers (question_id, answer_text, confidence_score, is_edited, page_numbers, created_at)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (question_id, answer_text, confidence, 0, page_numbers, datetime.now(timezone.utc).isoformat())
+        ) as cursor:
+            answer_id = cursor.lastrowid
+        
+        await db.commit()
+        
+        return {
+            "question_id": question_id,
+            "answer_id": answer_id,
+            "question": question,
+            "answer": answer_text,
+            "confidence_score": confidence,
+            "document_name": context_chunks[0]['document_name'] if context_chunks else None,
+            "page_numbers": page_numbers,
+            "from_history": False
+        }
+    finally:
+        await db.close()
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Memotize API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
-# Include the router in the main app
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,13 +404,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
 
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
+@app.on_event("startup")
+async def startup_event():
+    await init_db()
+    logger.info("Database initialized")
