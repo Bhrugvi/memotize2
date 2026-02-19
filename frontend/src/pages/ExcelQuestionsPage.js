@@ -180,7 +180,7 @@ const ExcelQuestionsPage = () => {
         <Card className="border-border">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-primary" strokeWidth={1.5} />
+              <Sparkles className="w-5 h-5 text-blue-600" strokeWidth={1.5} />
               Generated Answers
             </CardTitle>
             <CardDescription>Review and export your results</CardDescription>
