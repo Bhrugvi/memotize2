@@ -59,14 +59,14 @@ const Dashboard = () => {
       value: stats.questions, 
       icon: MessageSquare, 
       description: 'Questions answered',
-      color: 'text-green-600 dark:text-green-400'
+      color: 'text-blue-700 dark:text-blue-300'
     },
     { 
       title: 'Accuracy', 
       value: '94%', 
       icon: TrendingUp, 
       description: 'Average confidence',
-      color: 'text-purple-600 dark:text-purple-400'
+      color: 'text-blue-800 dark:text-blue-200'
     },
   ];
 
