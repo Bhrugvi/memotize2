@@ -1,90 +1,90 @@
 {
   "summary": {
     "total_tests": 9,
-    "passed_tests": 2,
-    "success_rate": 22.22222222222222,
-    "timestamp": "2026-02-19T00:46:03.112417"
+    "passed_tests": 8,
+    "success_rate": 88.88888888888889,
+    "timestamp": "2026-02-19T00:47:42.415892"
   },
   "test_results": [
     {
       "test_name": "User Registration",
       "success": true,
       "response": {
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImV4cCI6MTc3MjA2Njc2MX0.qUQYdHUYJdGbM7STtyrMwiR9ABIq4XdeSuwx2xSXixs",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2IiwiZXhwIjoxNzcyMDY2ODYxfQ.wtqMnGcCAp8IEg8-y1LZXy0IGV12-gLBc1RF5aINaiI",
         "user": {
-          "id": 3,
-          "email": "test_20260219_004601@example.com"
+          "id": 6,
+          "email": "test_20260219_004741@example.com"
         }
       },
       "error": null,
-      "timestamp": "2026-02-19T00:46:01.871843"
+      "timestamp": "2026-02-19T00:47:41.533417"
     },
     {
       "test_name": "User Login",
       "success": true,
       "response": {
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImV4cCI6MTc3MjA2Njc2Mn0.zJdz-AZMv-bUJGykUXTn8ApAvTpyC6sRpYj5nZ-iCa4",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2IiwiZXhwIjoxNzcyMDY2ODYxfQ.wtqMnGcCAp8IEg8-y1LZXy0IGV12-gLBc1RF5aINaiI",
         "user": {
-          "id": 3,
-          "email": "test_20260219_004601@example.com"
+          "id": 6,
+          "email": "test_20260219_004741@example.com"
         }
       },
       "error": null,
-      "timestamp": "2026-02-19T00:46:02.227304"
+      "timestamp": "2026-02-19T00:47:41.839359"
     },
     {
       "test_name": "Get Current User",
-      "success": false,
+      "success": true,
       "response": {
-        "detail": "Could not validate credentials"
+        "id": 6,
+        "email": "test_20260219_004741@example.com",
+        "created_at": "2026-02-19T00:47:41.520399+00:00"
       },
-      "error": "Status: 401",
-      "timestamp": "2026-02-19T00:46:02.333361"
+      "error": null,
+      "timestamp": "2026-02-19T00:47:41.928876"
     },
     {
       "test_name": "List Documents (Empty)",
-      "success": false,
-      "response": {
-        "detail": "Could not validate credentials"
-      },
-      "error": "Status: 401",
-      "timestamp": "2026-02-19T00:46:02.630158"
+      "success": true,
+      "response": [],
+      "error": null,
+      "timestamp": "2026-02-19T00:47:42.016630"
     },
     {
       "test_name": "Ask Question (No Docs)",
-      "success": false,
+      "success": true,
       "response": {
-        "detail": "Could not validate credentials"
+        "detail": "No documents found. Please upload documents first."
       },
-      "error": "Expected 404, got 401",
-      "timestamp": "2026-02-19T00:46:02.741584"
+      "error": null,
+      "timestamp": "2026-02-19T00:47:42.084482"
     },
     {
       "test_name": "Get History (Empty)",
-      "success": false,
+      "success": true,
       "response": {
-        "detail": "Could not validate credentials"
+        "count": 0
       },
-      "error": "Status: 401",
-      "timestamp": "2026-02-19T00:46:02.812108"
+      "error": null,
+      "timestamp": "2026-02-19T00:47:42.151821"
     },
     {
       "test_name": "Excel Upload (Invalid)",
-      "success": false,
+      "success": true,
       "response": {
-        "detail": "Could not validate credentials"
+        "detail": "Only Excel files are supported"
       },
-      "error": "Expected 400, got 401",
-      "timestamp": "2026-02-19T00:46:02.911397"
+      "error": null,
+      "timestamp": "2026-02-19T00:47:42.272583"
     },
     {
       "test_name": "PDF Upload (Invalid)",
-      "success": false,
+      "success": true,
       "response": {
-        "detail": "Could not validate credentials"
+        "detail": "Only PDF files are supported"
       },
-      "error": "Expected 400, got 401",
-      "timestamp": "2026-02-19T00:46:03.016071"
+      "error": null,
+      "timestamp": "2026-02-19T00:47:42.333675"
     },
     {
       "test_name": "Unauthorized Access",
@@ -93,7 +93,7 @@
         "detail": "Not authenticated"
       },
       "error": "Expected 401, got 403",
-      "timestamp": "2026-02-19T00:46:03.110390"
+      "timestamp": "2026-02-19T00:47:42.414977"
     }
   ]
 }
