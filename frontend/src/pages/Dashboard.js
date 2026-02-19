@@ -100,46 +100,46 @@ const Dashboard = () => {
       </div>
 
       {/* Quick Actions */}
-      <Card className="border-border">
+      <Card className="border-blue-200 dark:border-blue-900 bg-white dark:bg-slate-800">
         <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
-          <CardDescription>Get started with common tasks</CardDescription>
+          <CardTitle className="text-slate-900 dark:text-white">Quick Actions</CardTitle>
+          <CardDescription className="text-slate-600 dark:text-slate-400">Get started with common tasks</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Button 
             onClick={() => navigate('/upload-pdf')} 
-            className="h-auto py-6 flex flex-col items-center gap-2"
+            className="h-auto py-6 flex flex-col items-center gap-2 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800"
             variant="outline"
             data-testid="upload-pdf-button"
           >
             <Upload className="w-6 h-6" strokeWidth={1.5} />
             <div className="text-center">
               <div className="font-medium">Upload PDF</div>
-              <div className="text-xs text-muted-foreground mt-1">Add reference documents</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Add reference documents</div>
             </div>
           </Button>
           <Button 
             onClick={() => navigate('/ask-question')} 
-            className="h-auto py-6 flex flex-col items-center gap-2"
+            className="h-auto py-6 flex flex-col items-center gap-2 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800"
             variant="outline"
             data-testid="ask-question-button"
           >
             <MessageSquare className="w-6 h-6" strokeWidth={1.5} />
             <div className="text-center">
               <div className="font-medium">Ask Question</div>
-              <div className="text-xs text-muted-foreground mt-1">Query your documents</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Query your documents</div>
             </div>
           </Button>
           <Button 
             onClick={() => navigate('/excel-questions')} 
-            className="h-auto py-6 flex flex-col items-center gap-2"
+            className="h-auto py-6 flex flex-col items-center gap-2 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800"
             variant="outline"
             data-testid="excel-upload-button"
           >
             <FileText className="w-6 h-6" strokeWidth={1.5} />
             <div className="text-center">
               <div className="font-medium">Process Excel</div>
-              <div className="text-xs text-muted-foreground mt-1">Batch question processing</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">Batch question processing</div>
             </div>
           </Button>
         </CardContent>
