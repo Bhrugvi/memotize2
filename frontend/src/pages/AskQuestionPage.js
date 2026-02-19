@@ -149,17 +149,17 @@ const AskQuestionPage = () => {
               <>
                 <p className="text-base leading-relaxed text-slate-900 dark:text-white" data-testid="answer-text">{answer.answer}</p>
                 {answer.document_name && (
-                  <div className="flex items-start gap-2 p-4 bg-muted/50 rounded-md">
-                    <FileText className="w-4 h-4 mt-0.5 text-muted-foreground" strokeWidth={1.5} />
-                    <div className="text-sm">
+                  <div className="flex items-start gap-2 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-900">
+                    <FileText className="w-4 h-4 mt-0.5 text-blue-600 dark:text-blue-400" strokeWidth={1.5} />
+                    <div className="text-sm text-slate-700 dark:text-slate-300">
                       <span className="font-medium">Source:</span> {answer.document_name}
                       {answer.page_numbers && (
-                        <span className="text-muted-foreground"> • Pages: {answer.page_numbers}</span>
+                        <span className="text-slate-600 dark:text-slate-400"> • Pages: {answer.page_numbers}</span>
                       )}
                     </div>
                   </div>
                 )}
-                <Button variant="outline" onClick={handleEdit} data-testid="edit-answer-button">
+                <Button variant="outline" onClick={handleEdit} className="border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30" data-testid="edit-answer-button">
                   Edit Answer
                 </Button>
               </>
