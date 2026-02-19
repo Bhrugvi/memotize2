@@ -1,16 +1,18 @@
-from emergentintegrations.llm.chat import LlmChat, UserMessage
 import os
 from dotenv import load_dotenv
 import re
+import aiohttp
+import json
 
 load_dotenv()
 
 class LLMService:
     def __init__(self):
-        self.api_key = os.environ.get("EMERGENT_LLM_KEY")
+        self.ollama_url = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+        self.model = os.environ.get("OLLAMA_MODEL", "llama2")
         
     async def generate_answer(self, question: str, context_chunks: list) -> tuple[str, float]:
-        """Generate answer from context using LLM"""
+        """Generate answer from context using Ollama LLM"""
         # Prepare context
         context = "\n\n".join([
             f"[Document: {chunk['document_name']}, Page: {chunk['page']}]\n{chunk['text']}"
@@ -44,23 +46,38 @@ Question: {question}
 
 Provide your answer and realistic confidence score based on how well the context supports your answer."""
         
-        chat = LlmChat(
-            api_key=self.api_key,
-            session_id=f"qa_{hash(question)}",
-            system_message=system_message
-        ).with_model("openai", "gpt-4o")
+        full_prompt = f"{system_message}\n\n{user_prompt}"
         
-        message = UserMessage(text=user_prompt)
-        response = await chat.send_message(message)
+        try:
+            # Call Ollama API
+            async with aiohttp.ClientSession() as session:
+                async with session.post(
+                    f"{self.ollama_url}/api/generate",
+                    json={
+                        "model": self.model,
+                        "prompt": full_prompt,
+                        "stream": False
+                    },
+                    timeout=aiohttp.ClientTimeout(total=60)
+                ) as response:
+                    if response.status == 200:
+                        result = await response.json()
+                        llm_response = result.get('response', '')
+                    else:
+                        raise Exception(f"Ollama API error: {response.status}")
+        except Exception as e:
+            print(f"Ollama error: {e}")
+            # Fallback response
+            return f"Error generating answer: {str(e)}. Please ensure Ollama is running at {self.ollama_url}", 0.0
         
         # Parse response
-        answer, confidence = self._parse_response(response, context)
+        answer, confidence = self._parse_response(llm_response, context)
         return answer, confidence
     
     def _parse_response(self, response: str, context: str = "") -> tuple[str, float]:
         """Parse LLM response to extract answer and confidence"""
-        answer_match = re.search(r'ANSWER:\s*(.+?)(?=CONFIDENCE:|$)', response, re.DOTALL)
-        confidence_match = re.search(r'CONFIDENCE:\s*(\d+)', response)
+        answer_match = re.search(r'ANSWER:\\s*(.+?)(?=CONFIDENCE:|$)', response, re.DOTALL)
+        confidence_match = re.search(r'CONFIDENCE:\\s*(\\d+)', response)
         
         answer = answer_match.group(1).strip() if answer_match else response
         confidence = float(confidence_match.group(1)) if confidence_match else 70.0
