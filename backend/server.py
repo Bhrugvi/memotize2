@@ -70,7 +70,7 @@ async def register(data: RegisterRequest):
         await db.commit()
         
         # Generate token
-        token = create_access_token({"sub": user_id})
+        token = create_access_token({"sub": str(user_id)})
         
         return {"token": token, "user": {"id": user_id, "email": data.email}}
     finally:
