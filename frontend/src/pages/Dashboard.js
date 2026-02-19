@@ -146,33 +146,35 @@ const Dashboard = () => {
       </Card>
 
       {/* Recent Activity */}
-      <Card className="border-border">
+      <Card className="border-blue-200 dark:border-blue-900 bg-white dark:bg-slate-800">
         <CardHeader>
-          <CardTitle>Recent Questions</CardTitle>
-          <CardDescription>Your latest queries and answers</CardDescription>
+          <CardTitle className="text-slate-900 dark:text-white">Recent Questions</CardTitle>
+          <CardDescription className="text-slate-600 dark:text-slate-400">Your latest queries and answers</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="text-center py-8 text-muted-foreground">Loading...</div>
+            <div className="text-center py-8 text-slate-600 dark:text-slate-400">Loading...</div>
           ) : stats.recent.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
+            <div className="text-center py-8 text-slate-600 dark:text-slate-400">
               No questions yet. Start by asking a question!
             </div>
           ) : (
             <div className="space-y-4">
               {stats.recent.map((item, index) => (
-                <div key={index} className="border-b border-border last:border-0 pb-4 last:pb-0" data-testid={`recent-question-${index}`}>
+                <div key={index} className="border-b border-blue-100 dark:border-blue-900 last:border-0 pb-4 last:pb-0" data-testid={`recent-question-${index}`}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
-                      <h4 className="font-medium mb-1">{item.question}</h4>
-                      <p className="text-sm text-muted-foreground line-clamp-2">{item.answer}</p>
+                      <h4 className="font-medium text-slate-900 dark:text-white mb-1">{item.question}</h4>
+                      <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">{item.answer}</p>
                     </div>
-                    <div className="text-xs font-mono bg-muted px-2 py-1 rounded">
+                    <div className="text-xs font-mono bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-1 rounded">
                       {item.confidence_score}%
                     </div>
                   </div>
                 </div>
               ))}
+            </div>
+          )}
             </div>
           )}
         </CardContent>
