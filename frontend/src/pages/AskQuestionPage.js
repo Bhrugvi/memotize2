@@ -111,7 +111,7 @@ const AskQuestionPage = () => {
 
       {/* Answer Display */}
       {answer && (
-        <Card className="border-border border-l-4 border-l-primary" data-testid="answer-card">
+        <Card className="border-border border-l-4 border-l-blue-600" data-testid="answer-card">
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
