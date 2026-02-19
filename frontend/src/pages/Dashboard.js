@@ -83,16 +83,16 @@ const Dashboard = () => {
         {statCards.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <Card key={index} className="border-border hover:shadow-md transition-all duration-200" data-testid={`stat-card-${stat.title.toLowerCase()}`}>
+            <Card key={index} className="border-blue-200 dark:border-blue-900 hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-800 transition-all duration-200 bg-white dark:bg-slate-800" data-testid={`stat-card-${stat.title.toLowerCase()}`}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
+                <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">
                   {stat.title}
                 </CardTitle>
                 <Icon className={`w-5 h-5 ${stat.color}`} strokeWidth={1.5} />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold mb-1">{stat.value}</div>
-                <p className="text-xs text-muted-foreground">{stat.description}</p>
+                <div className="text-3xl font-bold text-slate-900 dark:text-white mb-1">{stat.value}</div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{stat.description}</p>
               </CardContent>
             </Card>
           );
