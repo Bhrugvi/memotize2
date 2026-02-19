@@ -39,14 +39,14 @@ const LoginPage = () => {
     <div className="min-h-screen flex">
       {/* Left side - Branding */}
       <div 
-        className="hidden lg:flex lg:w-1/2 bg-primary relative overflow-hidden"
+        className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-blue-600 to-blue-800"
         style={{
           backgroundImage: `url('https://images.unsplash.com/photo-1704122545404-56107e7e7adf')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center'
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/90 to-primary/70 backdrop-blur-sm"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/90 to-blue-800/80 backdrop-blur-sm"></div>
         <div className="relative z-10 flex flex-col justify-center px-16 text-white">
           <div className="flex items-center gap-3 mb-8">
             <FileText className="w-12 h-12" strokeWidth={1.5} />
