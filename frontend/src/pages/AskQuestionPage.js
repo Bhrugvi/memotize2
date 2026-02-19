@@ -111,10 +111,10 @@ const AskQuestionPage = () => {
 
       {/* Answer Display */}
       {answer && (
-        <Card className="border-border border-l-4 border-l-blue-600" data-testid="answer-card">
+        <Card className="border-blue-200 dark:border-blue-900 border-l-4 border-l-blue-600 bg-white dark:bg-slate-800" data-testid="answer-card">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
                 <Sparkles className="w-5 h-5 text-blue-600" strokeWidth={1.5} />
                 Answer
               </CardTitle>
@@ -124,7 +124,7 @@ const AskQuestionPage = () => {
                     From History
                   </span>
                 )}
-                <div className="text-sm font-mono bg-muted px-3 py-1 rounded">
+                <div className="text-sm font-mono bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-3 py-1 rounded">
                   {answer.confidence_score}% confidence
                 </div>
               </div>
@@ -137,17 +137,17 @@ const AskQuestionPage = () => {
                   value={editedAnswer}
                   onChange={(e) => setEditedAnswer(e.target.value)}
                   rows={6}
-                  className="resize-none"
+                  className="resize-none bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700"
                   data-testid="edit-answer-input"
                 />
                 <div className="flex gap-2">
-                  <Button onClick={handleSaveEdit} data-testid="save-edit-button">Save Changes</Button>
-                  <Button variant="outline" onClick={() => setIsEditing(false)} data-testid="cancel-edit-button">Cancel</Button>
+                  <Button onClick={handleSaveEdit} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="save-edit-button">Save Changes</Button>
+                  <Button variant="outline" onClick={() => setIsEditing(false)} className="border-slate-300 dark:border-slate-700" data-testid="cancel-edit-button">Cancel</Button>
                 </div>
               </div>
             ) : (
               <>
-                <p className="text-base leading-relaxed" data-testid="answer-text">{answer.answer}</p>
+                <p className="text-base leading-relaxed text-slate-900 dark:text-white" data-testid="answer-text">{answer.answer}</p>
                 {answer.document_name && (
                   <div className="flex items-start gap-2 p-4 bg-muted/50 rounded-md">
                     <FileText className="w-4 h-4 mt-0.5 text-muted-foreground" strokeWidth={1.5} />
