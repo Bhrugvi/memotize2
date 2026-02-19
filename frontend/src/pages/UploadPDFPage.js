@@ -69,35 +69,35 @@ const UploadPDFPage = () => {
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       <div>
-        <h1 className="text-4xl font-bold mb-2">Upload Documents</h1>
-        <p className="text-muted-foreground">Add PDF documents to your knowledge base</p>
+        <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-2">Upload Documents</h1>
+        <p className="text-slate-600 dark:text-slate-400">Add PDF documents to your knowledge base</p>
       </div>
 
       {/* Upload Section */}
-      <Card className="border-border border-2 border-dashed" data-testid="upload-card">
+      <Card className="border-blue-200 dark:border-blue-900 border-2 border-dashed bg-white dark:bg-slate-800" data-testid="upload-card">
         <CardHeader>
-          <CardTitle>Upload PDF Document</CardTitle>
-          <CardDescription>Select a PDF file to process and add to your library</CardDescription>
+          <CardTitle className="text-slate-900 dark:text-white">Upload PDF Document</CardTitle>
+          <CardDescription className="text-slate-600 dark:text-slate-400">Select a PDF file to process and add to your library</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-center w-full">
             <label
               htmlFor="pdf-upload"
-              className="flex flex-col items-center justify-center w-full h-64 border-2 border-border border-dashed rounded-lg cursor-pointer bg-muted/30 hover:bg-muted/50 transition-colors"
+              className="flex flex-col items-center justify-center w-full h-64 border-2 border-blue-300 dark:border-blue-800 border-dashed rounded-lg cursor-pointer bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors"
               data-testid="file-drop-zone"
             >
               <div className="flex flex-col items-center justify-center pt-5 pb-6">
                 {file ? (
                   <>
-                    <CheckCircle className="w-12 h-12 text-success mb-4" strokeWidth={1.5} />
-                    <p className="mb-2 text-sm font-medium">{file.name}</p>
-                    <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                    <CheckCircle className="w-12 h-12 text-blue-600 dark:text-blue-400 mb-4" strokeWidth={1.5} />
+                    <p className="mb-2 text-sm font-medium text-slate-900 dark:text-white">{file.name}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                   </>
                 ) : (
                   <>
-                    <Upload className="w-12 h-12 text-muted-foreground mb-4" strokeWidth={1.5} />
-                    <p className="mb-2 text-sm font-medium">Click to upload or drag and drop</p>
-                    <p className="text-xs text-muted-foreground">PDF files only</p>
+                    <Upload className="w-12 h-12 text-blue-600 dark:text-blue-400 mb-4" strokeWidth={1.5} />
+                    <p className="mb-2 text-sm font-medium text-slate-900 dark:text-white">Click to upload or drag and drop</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">PDF files only</p>
                   </>
                 )}
               </div>
@@ -114,7 +114,7 @@ const UploadPDFPage = () => {
           <Button
             onClick={handleUpload}
             disabled={!file || uploading}
-            className="w-full h-11"
+            className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white"
             data-testid="upload-submit-button"
           >
             {uploading ? 'Processing...' : 'Upload and Process'}
@@ -123,14 +123,14 @@ const UploadPDFPage = () => {
       </Card>
 
       {/* Documents List */}
-      <Card className="border-border">
+      <Card className="border-blue-200 dark:border-blue-900 bg-white dark:bg-slate-800">
         <CardHeader>
-          <CardTitle>Your Documents</CardTitle>
-          <CardDescription>Previously uploaded PDF files</CardDescription>
+          <CardTitle className="text-slate-900 dark:text-white">Your Documents</CardTitle>
+          <CardDescription className="text-slate-600 dark:text-slate-400">Previously uploaded PDF files</CardDescription>
         </CardHeader>
         <CardContent>
           {documents.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
+            <div className="text-center py-12 text-slate-600 dark:text-slate-400">
               <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" strokeWidth={1.5} />
               <p>No documents uploaded yet</p>
             </div>
@@ -139,14 +139,14 @@ const UploadPDFPage = () => {
               {documents.map((doc, index) => (
                 <div
                   key={doc.id}
-                  className="flex items-center justify-between p-4 border border-border rounded-md hover:bg-muted/50 transition-colors"
+                  className="flex items-center justify-between p-4 border border-blue-200 dark:border-blue-900 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
                   data-testid={`document-item-${index}`}
                 >
                   <div className="flex items-center gap-3">
-                    <FileText className="w-5 h-5 text-primary" strokeWidth={1.5} />
+                    <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" strokeWidth={1.5} />
                     <div>
-                      <p className="font-medium">{doc.filename}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="font-medium text-slate-900 dark:text-white">{doc.filename}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
                         {doc.page_count} pages • Uploaded {new Date(doc.upload_date).toLocaleDateString()}
                       </p>
                     </div>
