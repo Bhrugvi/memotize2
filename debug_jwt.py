@@ -18,7 +18,7 @@ def test_jwt_debug():
     
     # 1. Test Registration
     print("🔍 Testing Registration...")
-    test_email = f"debug_test@example.com"
+    test_email = f"debug_test_fixed@example.com"
     
     register_response = requests.post(f"{API_BASE}/auth/register", json={
         "email": test_email,
