@@ -334,21 +334,46 @@ async def find_similar_answer(question: str, user_id: int) -> Optional[dict]:
 
 async def generate_new_answer(question: str, user_id: int) -> dict:
     """Generate new answer using LLM"""
+    # First check if user has any documents
+    db = await get_db()
+    try:
+        async with db.execute(
+            "SELECT COUNT(*) as count FROM documents WHERE user_id = ?",
+            (user_id,)
+        ) as cursor:
+            result = await cursor.fetchone()
+            doc_count = result['count'] if result else 0
+        
+        if doc_count == 0:
+            raise HTTPException(status_code=404, detail="No documents found. Please upload PDF documents first.")
+    finally:
+        await db.close()
+    
     # Search vector store
-    search_results = await vector_store.search_similar(user_id, question, n_results=3)
-    
-    if not search_results['documents'][0]:
-        raise HTTPException(status_code=404, detail="No documents found. Please upload documents first.")
-    
-    # Prepare context
-    context_chunks = []
-    for i, doc in enumerate(search_results['documents'][0]):
-        metadata = search_results['metadatas'][0][i]
-        context_chunks.append({
-            'text': doc,
-            'document_name': metadata.get('document_name', 'Unknown'),
-            'page': metadata.get('page', 0)
-        })
+    try:
+        search_results = await vector_store.search_similar(user_id, question, n_results=3)
+        
+        if not search_results or not search_results.get('documents') or not search_results['documents'][0]:
+            raise HTTPException(status_code=404, detail="No relevant document content found. Please try uploading documents again.")
+        
+        # Prepare context
+        context_chunks = []
+        for i, doc in enumerate(search_results['documents'][0]):
+            if doc and doc.strip():  # Only add non-empty documents
+                metadata = search_results['metadatas'][0][i] if search_results.get('metadatas') else {}
+                context_chunks.append({
+                    'text': doc,
+                    'document_name': metadata.get('document_name', 'Unknown'),
+                    'page': metadata.get('page', 0)
+                })
+        
+        if not context_chunks:
+            raise HTTPException(status_code=404, detail="No relevant content found in documents. Please ensure your PDFs contain extractable text.")
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Vector search error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error searching documents. Please try again.")
     
     # Generate answer
     answer_text, confidence = await llm_service.generate_answer(question, context_chunks)
