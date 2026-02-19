@@ -335,7 +335,7 @@ async def find_similar_answer(question: str, user_id: int) -> Optional[dict]:
 async def generate_new_answer(question: str, user_id: int) -> dict:
     """Generate new answer using LLM"""
     # Search vector store
-    search_results = vector_store.search_similar(user_id, question, n_results=3)
+    search_results = await vector_store.search_similar(user_id, question, n_results=3)
     
     if not search_results['documents'][0]:
         raise HTTPException(status_code=404, detail="No documents found. Please upload documents first.")
