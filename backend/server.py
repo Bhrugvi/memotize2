@@ -144,7 +144,7 @@ async def upload_document(file: UploadFile = File(...), user_id: int = Depends(g
             {"document_id": document_id, "document_name": file.filename, "page": chunk['page']}
             for chunk in chunks
         ]
-        vector_store.add_document_chunks(
+        await vector_store.add_document_chunks(
             user_id,
             document_id,
             [chunk['text'] for chunk in chunks],
