@@ -67,8 +67,8 @@ const LoginPage = () => {
         <Card className="w-full max-w-md border-slate-200 dark:border-slate-700 shadow-lg bg-white dark:bg-slate-800">
           <CardHeader className="space-y-1 pb-6">
             <div className="lg:hidden flex items-center gap-2 mb-4">
-              <FileText className="w-8 h-8 text-primary" strokeWidth={1.5} />
-              <span className="text-2xl font-bold">Memotize</span>
+              <FileText className="w-8 h-8 text-blue-600" strokeWidth={1.5} />
+              <span className="text-2xl font-bold text-slate-900 dark:text-white">Memotize</span>
             </div>
             <CardTitle className="text-2xl font-semibold">
               {isLogin ? 'Welcome back' : 'Create account'}
