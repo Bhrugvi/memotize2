@@ -18,7 +18,7 @@ const Header = () => {
   };
 
   return (
-    <header className="h-16 border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-10" data-testid="header">
+    <header className="h-16 border-b border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md sticky top-0 z-10" data-testid="header">
       <div className="h-full px-8 flex items-center justify-between">
         <div className="flex-1"></div>
         
@@ -29,7 +29,7 @@ const Header = () => {
             size="icon"
             onClick={toggleTheme}
             data-testid="theme-toggle"
-            className="rounded-full"
+            className="rounded-full hover:bg-blue-50 dark:hover:bg-slate-700"
           >
             {theme === 'light' ? (
               <Moon className="w-5 h-5" strokeWidth={1.5} />
@@ -39,8 +39,8 @@ const Header = () => {
           </Button>
 
           {/* User Info */}
-          <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-muted">
-            <User className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+          <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-700">
+            <User className="w-4 h-4 text-slate-600 dark:text-slate-400" strokeWidth={1.5} />
             <span className="text-sm font-medium">{user?.email}</span>
           </div>
 
@@ -50,7 +50,7 @@ const Header = () => {
             size="icon"
             onClick={handleLogout}
             data-testid="logout-button"
-            className="rounded-full"
+            className="rounded-full hover:bg-blue-50 dark:hover:bg-slate-700"
           >
             <LogOut className="w-5 h-5" strokeWidth={1.5} />
           </Button>
