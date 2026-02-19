@@ -69,18 +69,18 @@ const AskQuestionPage = () => {
   return (
     <div className="space-y-8 animate-in fade-in duration-300 max-w-4xl mx-auto">
       <div>
-        <h1 className="text-4xl font-bold mb-2">Ask a Question</h1>
-        <p className="text-muted-foreground">Query your documents with natural language</p>
+        <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-2">Ask a Question</h1>
+        <p className="text-slate-600 dark:text-slate-400">Query your documents with natural language</p>
       </div>
 
       {/* Question Input */}
-      <Card className="border-border" data-testid="question-card">
+      <Card className="border-blue-200 dark:border-blue-900 bg-white dark:bg-slate-800" data-testid="question-card">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <MessageSquare className="w-5 h-5" strokeWidth={1.5} />
+          <CardTitle className="flex items-center gap-2 text-slate-900 dark:text-white">
+            <MessageSquare className="w-5 h-5 text-blue-600" strokeWidth={1.5} />
             Your Question
           </CardTitle>
-          <CardDescription>Ask anything about your uploaded documents</CardDescription>
+          <CardDescription className="text-slate-600 dark:text-slate-400">Ask anything about your uploaded documents</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Textarea
@@ -88,13 +88,13 @@ const AskQuestionPage = () => {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             rows={4}
-            className="resize-none"
+            className="resize-none bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
             data-testid="question-input"
           />
           <Button
             onClick={handleAsk}
             disabled={loading || !question.trim()}
-            className="w-full h-11"
+            className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white"
             data-testid="ask-button"
           >
             {loading ? (
