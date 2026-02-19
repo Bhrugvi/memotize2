@@ -50,7 +50,7 @@ class VectorStore:
             collection = self.get_or_create_collection(user_id)
             embeddings = await self._get_embeddings(chunks)
             
-            ids = [f"doc_{document_id}_chunk_{i}\" for i in range(len(chunks))]
+            ids = [f"doc_{document_id}_chunk_{i}" for i in range(len(chunks))]
             
             collection.add(
                 embeddings=embeddings,
